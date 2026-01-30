@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全程高速信用平台</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .stage {
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .stage:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .stage-header {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stage-header h3 {
+            font-size: 18px;
+        }
+
+        .stage-content {
+            padding: 15px;
+            background: #f9f9f9;
+        }
+
+        .node {
+            margin-bottom: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .node:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .node.gas-station {
+            border-left-color: #ff6b6b;
+            background: linear-gradient(90deg, #fff5f5 0%, white 100%);
+        }
+
+        .sub-nodes {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .sub-node {
+            padding: 8px 12px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sub-node:hover {
+            background: #e0e0e0;
+            transform: translateX(3px);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .credit-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .credit-display .score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .credit-level {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .stat-item .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-item .label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .process-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .process-nav-item {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .process-nav-item:hover, .process-nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .user-profile {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab:hover, .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .info-item .label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-item .value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .notification-item {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .notification-item.unread {
+            background: #f0f4ff;
+        }
+
+        .notification-item .title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .notification-item .time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .arrow {
+            transition: transform 0.3s;
+        }
+
+        .arrow.expanded {
+            transform: rotate(180deg);
+        }
+
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.3s;
+        }
+
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <div class="main-content">
+                <!-- 主页面 -->
+                <div v-if="currentPage === 'home'">
+                    <div class="header">
+                        <h1>全程高速信用平台</h1>
+                        <div class="nav-buttons">
+                            <button class="btn btn-primary" @click="currentPage = 'market'">工具集市</button>
+                            <button class="btn btn-secondary" @click="currentPage = 'user'">用户中心</button>
+                        </div>
+                    </div>
+
+                    <div class="search-box">
+                        <input type="text" v-model="searchQuery" placeholder="搜索业务节点...">
+                    </div>
+
+                    <div v-for="stage in filteredStages" :key="stage.id" class="stage">
+                        <div class="stage-header" @click="toggleStage(stage.id)">
+                            <h3>{{ stage.name }}</h3>
+                            <span class="arrow" :class="{ expanded: stage.expanded }">▼</span>
+                        </div>
+                        <div v-show="stage.expanded" class="stage-content">
+                            <div v-for="node in stage.nodes" :key="node.id" class="node" :class="{ 'gas-station': node.isGasStation }">
+                                <div @click="toggleNode(stage.id, node.id)">
+                                    <strong>{{ node.name }}</strong>
+                                    <span v-if="node.isGasStation" style="color: #ff6b6b; margin-left: 10px;">⛽ 加油站</span>
+                                    <span v-if="node.subNodes && node.subNodes.length > 0" style="float: right;">
+                                        {{ node.expanded ? '▲' : '▼' }}
+                                    </span>
+                                </div>
+                                <div v-if="node.subNodes && node.expanded" class="sub-nodes">
+                                    <div v-for="subNode in node.subNodes" :key="subNode.id" class="sub-node">
+                                        {{ subNode.name }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 工具集市页面 -->
+                <div v-if="currentPage === 'market'">
+                    <div class="header">
+                        <h1>工具集市</h1>
+                        <div class="nav-buttons">
+                            <button class="btn btn-secondary" @click="currentPage = 'home'">返回首页</button>
+                            <button class="btn btn-primary" @click="currentPage = 'user'">用户中心</button>
+                        </div>
+                    </div>
+
+                    <div class="process-nav">
+                        <div v-for="stage in stages" :key="stage.id"
+                             class="process-nav-item"
+                             :class="{ active: selectedStageId === stage.id }"
+                             @click="selectStage(stage.id)">
+                            {{ stage.name }}
+                        </div>
+                    </div>
+
+                    <div v-if="!showForm">
+                        <h2 style="margin-bottom: 20px;">{{ selectedStage?.name || '选择业务阶段' }}</h2>
+                        <div v-if="selectedStage">
+                            <div v-for="node in selectedStage.nodes" :key="node.id"
+                                 class="node"
+                                 :class="{ 'gas-station': node.isGasStation }"
+                                 @click="selectNode(node)">
+                                <strong>{{ node.name }}</strong>
+                                <span v-if="node.isGasStation" style="color: #ff6b6b; margin-left: 10px;">⛽ 加油站</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="showForm">
+                        <h2 style="margin-bottom: 20px;">创意录入 - {{ selectedNode?.name }}</h2>
+                        <form @submit.prevent="submitIdea">
+                            <div class="form-group">
+                                <label>创意标题</label>
+                                <input type="text" v-model="ideaForm.title" required>
+                            </div>
+                            <div class="form-group">
+                                <label>创意描述</label>
+                                <textarea v-model="ideaForm.description" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>预期效果</label>
+                                <input type="text" v-model="ideaForm.expectedEffect">
+                            </div>
+                            <div class="form-group">
+                                <label>优先级</label>
+                                <select v-model="ideaForm.priority">
+                                    <option value="high">高</option>
+                                    <option value="medium">中</option>
+                                    <option value="low">低</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" @click="cancelForm">取消</button>
+                                <button type="submit" class="btn btn-primary">提交</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 用户中心页面 -->
+                <div v-if="currentPage === 'user'">
+                    <div class="header">
+                        <h1>用户中心</h1>
+                        <div class="nav-buttons">
+                            <button class="btn btn-secondary" @click="currentPage = 'home'">返回首页</button>
+                            <button class="btn btn-primary" @click="currentPage = 'market'">工具集市</button>
+                        </div>
+                    </div>
+
+                    <div class="user-profile">
+                        <div class="avatar">{{ currentUser.name.charAt(0) }}</div>
+                        <h2>{{ currentUser.name }}</h2>
+                        <p>{{ currentUser.email }}</p>
+                        <div class="credit-level" style="margin-top: 15px;">
+                            信用等级: {{ currentUser.creditLevel }}
+                        </div>
+                    </div>
+
+                    <div class="tabs">
+                        <div class="tab" :class="{ active: userTab === 'info' }" @click="userTab = 'info'">
+                            个人信息
+                        </div>
+                        <div class="tab" :class="{ active: userTab === 'notifications' }" @click="userTab = 'notifications'">
+                            通知中心
+                        </div>
+                        <div class="tab" :class="{ active: userTab === 'history' }" @click="userTab = 'history'">
+                            操作历史
+                        </div>
+                    </div>
+
+                    <div v-if="userTab === 'info'">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="label">用户ID</div>
+                                <div class="value">{{ currentUser.id }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">注册时间</div>
+                                <div class="value">{{ currentUser.registerDate }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">部门</div>
+                                <div class="value">{{ currentUser.department }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">职位</div>
+                                <div class="value">{{ currentUser.position }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">联系电话</div>
+                                <div class="value">{{ currentUser.phone }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">办公地点</div>
+                                <div class="value">{{ currentUser.location }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="userTab === 'notifications'">
+                        <div v-for="notification in notifications" :key="notification.id"
+                             class="notification-item"
+                             :class="{ unread: !notification.read }">
+                            <div class="title">{{ notification.title }}</div>
+                            <div>{{ notification.content }}</div>
+                            <div class="time">{{ notification.time }}</div>
+                        </div>
+                    </div>
+
+                    <div v-if="userTab === 'history'">
+                        <div v-for="history in operationHistory" :key="history.id" class="notification-item">
+                            <div class="title">{{ history.action }}</div>
+                            <div>{{ history.description }}</div>
+                            <div class="time">{{ history.time }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 积分侧边栏 (仅在主页显示) -->
+            <div v-if="currentPage === 'home'" class="sidebar">
+                <h2>我的信用</h2>
+                <div class="credit-display">
+                    <div>信用积分</div>
+                    <div class="score">{{ currentUser.creditScore }}</div>
+                    <div class="credit-level">{{ currentUser.creditLevel }}</div>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="value">{{ currentUser.completedTasks }}</div>
+                        <div class="label">完成任务</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value">{{ currentUser.contributions }}</div>
+                        <div class="label">贡献次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value">{{ currentUser.helpCount }}</div>
+                        <div class="label">帮助他人</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value">{{ currentUser.daysActive }}</div>
+                        <div class="label">活跃天数</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    currentPage: 'home',
+                    searchQuery: '',
+                    userTab: 'info',
+                    selectedStageId: null,
+                    selectedNode: null,
+                    showForm: false,
+                    currentUser: {
+                        id: 'U20240001',
+                        name: '张三',
+                        email: 'zhangsan@company.com',
+                        creditScore: 850,
+                        creditLevel: '优秀',
+                        completedTasks: 128,
+                        contributions: 45,
+                        helpCount: 32,
+                        daysActive: 365,
+                        department: '技术部',
+                        position: '高级工程师',
+                        phone: '138****8888',
+                        location: '北京总部',
+                        registerDate: '2023-01-15'
+                    },
+                    ideaForm: {
+                        title: '',
+                        description: '',
+                        expectedEffect: '',
+                        priority: 'medium'
+                    },
+                    stages: [
+                        {
+                            id: 1,
+                            name: '客户获取',
+                            expanded: true,
+                            nodes: [
+                                { id: 101, name: '市场调研', isGasStation: false, expanded: false, subNodes: [
+                                    { id: 1011, name: '竞品分析' },
+                                    { id: 1012, name: '用户画像' }
+                                ]},
+                                { id: 102, name: '营销推广', isGasStation: true, expanded: false, subNodes: [
+                                    { id: 1021, name: '线上广告' },
+                                    { id: 1022, name: '线下活动' }
+                                ]},
+                                { id: 103, name: '客户咨询', isGasStation: false, expanded: false }
+                            ]
+                        },
+                        {
+                            id: 2,
+                            name: '业务受理',
+                            expanded: false,
+                            nodes: [
+                                { id: 201, name: '资料收集', isGasStation: false, expanded: false },
+                                { id: 202, name: '初步审核', isGasStation: true, expanded: false, subNodes: [
+                                    { id: 2021, name: '身份验证' },
+                                    { id: 2022, name: '资质审查' }
+                                ]},
+                                { id: 203, name: '合同签订', isGasStation: false, expanded: false }
+                            ]
+                        },
+                        {
+                            id: 3,
+                            name: '风险评估',
+                            expanded: false,
+                            nodes: [
+                                { id: 301, name: '信用评分', isGasStation: true, expanded: false },
+                                { id: 302, name: '风险分析', isGasStation: false, expanded: false },
+                                { id: 303, name: '额度核定', isGasStation: false, expanded: false }
+                            ]
+                        },
+                        {
+                            id: 4,
+                            name: '业务执行',
+                            expanded: false,
+                            nodes: [
+                                { id: 401, name: '服务交付', isGasStation: false, expanded: false },
+                                { id: 402, name: '进度跟踪', isGasStation: true, expanded: false },
+                                { id: 403, name: '质量监控', isGasStation: false, expanded: false }
+                            ]
+                        },
+                        {
+                            id: 5,
+                            name: '客户维护',
+                            expanded: false,
+                            nodes: [
+                                { id: 501, name: '满意度调查', isGasStation: false, expanded: false },
+                                { id: 502, name: '售后服务', isGasStation: true, expanded: false },
+                                { id: 503, name: '关系维护', isGasStation: false, expanded: false }
+                            ]
+                        }
+                    ],
+                    notifications: [
+                        { id: 1, title: '系统通知', content: '您的信用积分已更新', time: '2024-01-20 10:30', read: false },
+                        { id: 2, title: '任务提醒', content: '您有新的任务待处理', time: '2024-01-19 15:20', read: false },
+                        { id: 3, title: '审核通过', content: '您提交的创意已通过审核', time: '2024-01-18 09:15', read: true }
+                    ],
+                    operationHistory: [
+                        { id: 1, action: '提交创意', description: '在营销推广节点提交了新创意', time: '2024-01-20 14:30' },
+                        { id: 2, action: '完成任务', description: '完成了客户咨询相关任务', time: '2024-01-19 11:20' },
+                        { id: 3, action: '帮助他人', description: '为同事解答了业务问题', time: '2024-01-18 16:45' }
+                    ]
+                };
+            },
+            computed: {
+                filteredStages() {
+                    if (!this.searchQuery) return this.stages;
+                    const query = this.searchQuery.toLowerCase();
+                    return this.stages.map(stage => {
+                        const filteredNodes = stage.nodes.filter(node =>
+                            node.name.toLowerCase().includes(query) ||
+                            (node.subNodes && node.subNodes.some(sub => sub.name.toLowerCase().includes(query)))
+                        );
+                        return filteredNodes.length > 0 ? { ...stage, nodes: filteredNodes, expanded: true } : null;
+                    }).filter(stage => stage !== null);
+                },
+                selectedStage() {
+                    return this.stages.find(s => s.id === this.selectedStageId);
+                }
+            },
+            methods: {
+                toggleStage(stageId) {
+                    const stage = this.stages.find(s => s.id === stageId);
+                    if (stage) stage.expanded = !stage.expanded;
+                },
+                toggleNode(stageId, nodeId) {
+                    const stage = this.stages.find(s => s.id === stageId);
+                    if (stage) {
+                        const node = stage.nodes.find(n => n.id === nodeId);
+                        if (node && node.subNodes) {
+                            node.expanded = !node.expanded;
+                        }
+                    }
+                },
+                selectStage(stageId) {
+                    this.selectedStageId = stageId;
+                    this.showForm = false;
+                },
+                selectNode(node) {
+                    this.selectedNode = node;
+                    this.showForm = true;
+                },
+                cancelForm() {
+                    this.showForm = false;
+                    this.selectedNode = null;
+                    this.ideaForm = {
+                        title: '',
+                        description: '',
+                        expectedEffect: '',
+                        priority: 'medium'
+                    };
+                },
+                submitIdea() {
+                    alert('创意提交成功！\n标题: ' + this.ideaForm.title);
+                    this.cancelForm();
+                }
+            },
+            mounted() {
+                this.selectedStageId = this.stages[0].id;
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

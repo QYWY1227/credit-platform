@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户中心 - 全程高速</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e27;
+            --road-dark: #1a1f3a;
+            --neon-blue: #00d4ff;
+            --neon-green: #00ff88;
+            --neon-orange: #ff6b35;
+            --neon-gold: #ffd700;
+            --text-light: #e0e6ed;
+            --text-secondary: #8b95a5;
+            --glass-bg: rgba(26, 31, 58, 0.6);
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 星空背景 */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent),
+                radial-gradient(2px 2px at 70% 40%, white, transparent);
+            background-size: 200% 200%;
+            animation: twinkle 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 顶部导航栏 */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar-logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .navbar-title {
+            font-size: 18px;
+            color: var(--text-light);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .navbar-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+
+        /* 主容器 */
+        .user-center {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 84px 20px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 页面标题 */
+        .page-header {
+            text-align: center;
+            padding: 30px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        /* 个人信息卡片 */
+        .profile-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid var(--neon-gold);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-light);
+        }
+
+        .profile-details {
+            display: flex;
+            gap: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--neon-gold);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .profile-points {
+            text-align: center;
+        }
+
+        .points-display {
+            font-size: 56px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-gold), #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .points-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255, 215, 0, 0.2);
+            border: 1px solid var(--neon-gold);
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--neon-gold);
+        }
+
+        .progress-section {
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-gold), #ffed4e);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--neon-gold);
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* Tab导航 */
+        .tabs-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .tabs-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            color: var(--text-light);
+        }
+
+        .tab-button.active {
+            color: var(--neon-blue);
+            font-weight: 600;
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -17px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .tab-badge {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 8px;
+            background: var(--neon-orange);
+            color: white;
+            font-size: 12px;
+            border-radius: 10px;
+        }
+
+        /* Tab内容 */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 筛选器 */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .filter-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .filter-btn.active {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+        }
+
+        /* 列表项 */
+        .list-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .list-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .item-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+        }
+
+        /* 状态标签 */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-solved {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+
+        .status-unsolved {
+            background: rgba(255, 107, 53, 0.2);
+            color: var(--neon-orange);
+            border: 1px solid var(--neon-orange);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+        }
+
+        /* 通知列表 */
+        .notification-item {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-item.unread {
+            background: rgba(255, 107, 53, 0.1);
+            border-color: var(--neon-orange);
+        }
+
+        .notification-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-light);
+        }
+
+        .notification-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* 积分规则 */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .rule-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .rule-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .rule-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .rule-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-light);
+        }
+
+        .rule-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .rule-points {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--neon-gold);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        /* 按钮 */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            color: white;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 25px rgba(0, 212, 255, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .profile-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .profile-stats {
+                justify-content: center;
+            }
+
+            .tabs-nav {
+                flex-wrap: wrap;
+            }
+
+            .navbar-title {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-bg"></div>
+
+    <!-- 顶部导航栏 -->
+    <div id="navbar">
+        <div class="top-navbar">
+            <div class="navbar-left">
+                <div class="navbar-logo" @click="goHome">🚀 全程高速</div>
+                <div class="navbar-title">银行大公司数字化导航平台</div>
+            </div>
+            <div class="navbar-right">
+                <button class="navbar-btn" @click="goHome">← 返回首页</button>
+                <button class="navbar-btn" @click="showHelp">❓ 帮助中心</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app">
+        <div class="user-center">
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <h1>👤 用户中心</h1>
+            </div>
+
+            <!-- 个人信息卡片 -->
+            <div class="profile-card">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-info">
+                    <div class="profile-name">{{ userInfo.name }}</div>
+                    <div class="profile-details">
+                        <span>🏢 {{ userInfo.department }}</span>
+                        <span>💼 {{ userInfo.position }}</span>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div class="progress-fill" :style="{ width: levelProgress + '%' }"></div>
+                        </div>
+                        <div class="progress-text">距离下一等级还需 {{ nextLevelPoints }} 分</div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">{{ userStats.questions }}</div>
+                            <div class="stat-label">提问数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ userStats.shares }}</div>
+                            <div class="stat-label">分享数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ userStats.favorites }}</div>
+                            <div class="stat-label">收藏数</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-points">
+                    <div class="points-display">{{ userInfo.points }}</div>
+                    <div class="points-label">累计积分</div>
+                    <div class="rank-badge">🏆 本月排名 第{{ userInfo.rank }}名</div>
+                    <button class="btn btn-primary" style="margin-top: 20px;" @click="viewPointsDetail">查看积分明细</button>
+                </div>
+            </div>
+
+            <!-- Tab导航区域 -->
+            <div class="tabs-container">
+                <div class="tabs-nav">
+                    <button class="tab-button" :class="{ active: activeTab === 'favorites' }" @click="activeTab = 'favorites'">
+                        📌 收藏内容
+                        <span class="tab-badge" v-if="favorites.length > 0">{{ favorites.length }}</span>
+                    </button>
+                    <button class="tab-button" :class="{ active: activeTab === 'questions' }" @click="activeTab = 'questions'">
+                        ❓ 提问记录
+                        <span class="tab-badge" v-if="questions.length > 0">{{ questions.length }}</span>
+                    </button>
+                    <button class="tab-button" :class="{ active: activeTab === 'shares' }" @click="activeTab = 'shares'">
+                        💡 分享记录
+                        <span class="tab-badge" v-if="shares.length > 0">{{ shares.length }}</span>
+                    </button>
+                    <button class="tab-button" :class="{ active: activeTab === 'notifications' }" @click="activeTab = 'notifications'">
+                        🔔 通知中心
+                        <span class="tab-badge" v-if="unreadCount > 0">{{ unreadCount }}</span>
+                    </button>
+                    <button class="tab-button" :class="{ active: activeTab === 'rules' }" @click="activeTab = 'rules'">
+                        📋 积分规则
+                    </button>
+                </div>
+
+                <!-- 收藏内容 -->
+                <div class="tab-content" :class="{ active: activeTab === 'favorites' }">
+                    <div class="filter-bar">
+                        <button class="filter-btn" :class="{ active: favoriteFilter === 'all' }" @click="favoriteFilter = 'all'">全部</button>
+                        <button class="filter-btn" :class="{ active: favoriteFilter === 'question' }" @click="favoriteFilter = 'question'">问题</button>
+                        <button class="filter-btn" :class="{ active: favoriteFilter === 'idea' }" @click="favoriteFilter = 'idea'">创意技巧</button>
+                    </div>
+                    <div v-if="filteredFavorites.length > 0">
+                        <div class="list-item" v-for="item in filteredFavorites" :key="item.id">
+                            <div class="item-header">
+                                <div class="item-title">{{ item.title }}</div>
+                                <span class="category-badge">{{ item.type === 'question' ? '问题' : '创意技巧' }}</span>
+                            </div>
+                            <div class="item-meta">
+                                <span>📅 收藏于 {{ item.favoriteTime }}</span>
+                                <span>👍 {{ item.likes }} 赞</span>
+                            </div>
+                            <div class="item-actions">
+                                <button class="action-btn">查看详情</button>
+                                <button class="action-btn">取消收藏</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="empty-state">
+                        <div class="empty-icon">📌</div>
+                        <div class="empty-text">还没有收藏内容</div>
+                    </div>
+                </div>
+
+                <!-- 提问记录 -->
+                <div class="tab-content" :class="{ active: activeTab === 'questions' }">
+                    <div v-if="questions.length > 0">
+                        <div class="list-item" v-for="item in questions" :key="item.id">
+                            <div class="item-header">
+                                <div class="item-title">{{ item.title }}</div>
+                                <span class="status-badge" :class="item.solved ? 'status-solved' : 'status-unsolved'">
+                                    {{ item.solved ? '✓ 已解决' : '⏳ 未解决' }}
+                                </span>
+                            </div>
+                            <div class="item-meta">
+                                <span>📅 提交于 {{ item.submitTime }}</span>
+                                <span>👍 {{ item.likes }} 赞</span>
+                                <span>💬 {{ item.views }} 浏览</span>
+                            </div>
+                            <div class="item-actions">
+                                <button class="action-btn">查看详情</button>
+                                <button class="action-btn">编辑</button>
+                                <button class="action-btn">删除</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="empty-state">
+                        <div class="empty-icon">❓</div>
+                        <div class="empty-text">还没有提问记录</div>
+                    </div>
+                </div>
+
+                <!-- 分享记录 -->
+                <div class="tab-content" :class="{ active: activeTab === 'shares' }">
+                    <div v-if="shares.length > 0">
+                        <div class="list-item" v-for="item in shares" :key="item.id">
+                            <div class="item-header">
+                                <div class="item-title">{{ item.title }}</div>
+                                <span class="category-badge">{{ item.category }}</span>
+                            </div>
+                            <div class="item-meta">
+                                <span>📅 分享于 {{ item.shareTime }}</span>
+                                <span>👍 {{ item.likes }} 赞</span>
+                                <span>⭐ {{ item.favorites }} 收藏</span>
+                                <span>💬 {{ item.views }} 浏览</span>
+                            </div>
+                            <div class="item-actions">
+                                <button class="action-btn">查看详情</button>
+                                <button class="action-btn">编辑</button>
+                                <button class="action-btn">删除</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="empty-state">
+                        <div class="empty-icon">💡</div>
+                        <div class="empty-text">还没有分享记录</div>
+                    </div>
+                </div>
+
+                <!-- 通知中心 -->
+                <div class="tab-content" :class="{ active: activeTab === 'notifications' }">
+                    <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="color: var(--text-secondary); font-size: 14px;">
+                            未读通知：<span style="color: var(--neon-orange); font-weight: 600;">{{ unreadCount }}</span> 条
+                        </div>
+                        <button class="btn btn-secondary" @click="markAllAsRead">全部标为已读</button>
+                    </div>
+                    <div v-if="notifications.length > 0">
+                        <div class="notification-item" :class="{ unread: !item.read }" v-for="item in notifications" :key="item.id" @click="viewNotification(item)">
+                            <div class="notification-icon">{{ item.icon }}</div>
+                            <div class="notification-content">
+                                <div class="notification-title">{{ item.title }}</div>
+                                <div class="notification-text">{{ item.content }}</div>
+                                <div class="notification-time">{{ item.time }}</div>
+                            </div>
+                            <div class="notification-actions">
+                                <button class="action-btn" @click.stop="markAsRead(item)" v-if="!item.read">标为已读</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="empty-state">
+                        <div class="empty-icon">🔔</div>
+                        <div class="empty-text">暂无通知</div>
+                    </div>
+                </div>
+
+                <!-- 积分规则 -->
+                <div class="tab-content" :class="{ active: activeTab === 'rules' }">
+                    <div class="rules-grid">
+                        <div class="rule-card" v-for="rule in pointsRules" :key="rule.id">
+                            <div class="rule-icon">{{ rule.icon }}</div>
+                            <div class="rule-title">{{ rule.title }}</div>
+                            <div class="rule-description">{{ rule.description }}</div>
+                            <div class="rule-points">+{{ rule.points }} 分</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 30px; padding: 20px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--neon-gold); border-radius: 12px;">
+                        <h3 style="color: var(--neon-gold); margin-bottom: 15px;">📊 结算规则</h3>
+                        <div style="color: var(--text-secondary); font-size: 14px; line-height: 1.8;">
+                            • 积分按季度统计，每季度末自动结算<br>
+                            • 按半年/一年周期兑换奖金，排名前10%可获得奖励<br>
+                            • 积分可用于兑换学习资源、培训机会等<br>
+                            • 积分明细可在个人中心查看，确保透明可追溯
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        // 导航栏
+        createApp({
+            setup() {
+                const goHome = () => {
+                    window.location.href = 'index.html';
+                };
+
+                const showHelp = () => {
+                    alert('帮助中心功能开发中...');
+                };
+
+                return { goHome, showHelp };
+            }
+        }).mount('#navbar');
+
+        // 主应用
+        createApp({
+            setup() {
+                const userInfo = ref({
+                    name: '张三',
+                    department: '大公司业务部',
+                    position: '客户经理',
+                    points: 1250,
+                    rank: 5
+                });
+
+                const userStats = ref({
+                    questions: 12,
+                    shares: 8,
+                    favorites: 25
+                });
+
+                const levelProgress = ref(75);
+                const nextLevelPoints = ref(250);
+
+                const activeTab = ref('favorites');
+                const favoriteFilter = ref('all');
+
+                const favorites = ref([
+                    { id: 1, type: 'question', title: '如何快速完成客户征信查询', favoriteTime: '2026-01-25', likes: 45 },
+                    { id: 2, type: 'idea', title: '授信审批流程优化技巧', favoriteTime: '2026-01-23', likes: 38 },
+                    { id: 3, type: 'question', title: '贷后管理常见问题解答', favoriteTime: '2026-01-20', likes: 32 }
+                ]);
+
+                const questions = ref([
+                    { id: 1, title: '关于集团客户信贷管理系统的使用问题', solved: false, submitTime: '2026-01-28', likes: 12, views: 156 },
+                    { id: 2, title: '如何在系统中快速查询客户授信额度', solved: true, submitTime: '2026-01-25', likes: 25, views: 289 }
+                ]);
+
+                const shares = ref([
+                    { id: 1, title: '授信审批效率提升实操经验', category: '业务技巧类', shareTime: '2026-01-26', likes: 42, favorites: 18, views: 312 },
+                    { id: 2, title: '数字化工具在贷后管理中的应用', category: '数字化类', shareTime: '2026-01-22', likes: 35, favorites: 15, views: 245 }
+                ]);
+
+                const notifications = ref([
+                    { id: 1, icon: '🎉', title: '积分变动通知', content: '您的问题"关于集团客户信贷管理系统的使用问题"被点赞，获得1积分', time: '2026-01-29 14:30', read: false },
+                    { id: 2, icon: '✅', title: '问题状态更新', content: '您提交的问题"如何在系统中快速查询客户授信额度"已被标记为已解决', time: '2026-01-28 10:15', read: false },
+                    { id: 3, icon: '💎', title: '积分变动通知', content: '您分享的创意"授信审批效率提升实操经验"被收藏，获得2积分', time: '2026-01-27 16:20', read: true },
+                    { id: 4, icon: '🏆', title: '排名提升通知', content: '恭喜！您的本月排名提升至第5名', time: '2026-01-26 09:00', read: true }
+                ]);
+
+                const pointsRules = ref([
+                    { id: 1, icon: '❓', title: '提交有效问题', description: '在痛点疑难区提交有效的业务问题', points: 5 },
+                    { id: 2, icon: '💡', title: '分享创意技巧', description: '在创意技巧区分享优质的经验和技巧', points: 10 },
+                    { id: 3, icon: '👍', title: '问题被点赞', description: '您提交的问题收到其他用户点赞', points: 1 },
+                    { id: 4, icon: '⭐', title: '创意被收藏', description: '您分享的创意技巧被其他用户收藏', points: 2 }
+                ]);
+
+                const filteredFavorites = computed(() => {
+                    if (favoriteFilter.value === 'all') {
+                        return favorites.value;
+                    }
+                    return favorites.value.filter(item => item.type === favoriteFilter.value);
+                });
+
+                const unreadCount = computed(() => {
+                    return notifications.value.filter(n => !n.read).length;
+                });
+
+                const viewPointsDetail = () => {
+                    alert('积分明细页面开发中...\n\n将展示：\n• 积分获取历史记录\n• 每日/每月积分趋势图\n• 积分来源分析');
+                };
+
+                const viewNotification = (item) => {
+                    if (!item.read) {
+                        item.read = true;
+                    }
+                    alert(`通知详情：\n\n${item.title}\n${item.content}\n\n时间：${item.time}`);
+                };
+
+                const markAsRead = (item) => {
+                    item.read = true;
+                };
+
+                const markAllAsRead = () => {
+                    notifications.value.forEach(n => n.read = true);
+                };
+
+                return {
+                    userInfo,
+                    userStats,
+                    levelProgress,
+                    nextLevelPoints,
+                    activeTab,
+                    favoriteFilter,
+                    favorites,
+                    questions,
+                    shares,
+                    notifications,
+                    pointsRules,
+                    filteredFavorites,
+                    unreadCount,
+                    viewPointsDetail,
+                    viewNotification,
+                    markAsRead,
+                    markAllAsRead
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全程高速 - 银行大公司数字化导航平台</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e27;
+            --road-dark: #1a1f3a;
+            --neon-blue: #00d4ff;
+            --neon-green: #00ff88;
+            --neon-orange: #ff6b35;
+            --neon-gold: #ffd700;
+            --text-light: #e0e6ed;
+            --text-secondary: #8b95a5;
+            --glass-bg: rgba(26, 31, 58, 0.6);
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 星空背景 */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent),
+                radial-gradient(2px 2px at 70% 40%, white, transparent);
+            background-size: 200% 200%;
+            animation: twinkle 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 顶部导航栏 */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar-logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .navbar-title {
+            font-size: 18px;
+            color: var(--text-light);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .navbar-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .navbar-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .navbar-btn.creative {
+            background: linear-gradient(135deg, var(--neon-orange), #ff8c42);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+
+        .navbar-btn.creative:hover {
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-info:hover {
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .user-name {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--neon-green);
+            font-weight: 500;
+        }
+
+        .user-points {
+            font-size: 12px;
+            color: var(--neon-gold);
+            font-weight: 600;
+        }
+
+        /* 全局搜索框 */
+        .global-search {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            border-radius: 25px;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neon-blue);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-icon:hover {
+            color: var(--neon-green);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 10px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+        }
+
+        .search-result-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-result-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-title {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .search-result-path {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .search-result-highlight {
+            color: var(--neon-blue);
+            font-weight: 600;
+        }
+
+        .search-empty {
+            padding: 30px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        /* 主容器 */
+        .dashboard {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 84px 20px 20px;
+        }
+
+        /* 顶部标题 */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+
+        /* 高速公路容器 */
+        .highway-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 30px;
+        }
+
+        /* 高速公路主区域 (75%) */
+        .highway-main {
+            flex: 0 0 75%;
+            position: relative;
+        }
+
+        /* 高速公路道路 */
+        .highway-road {
+            position: relative;
+            background: linear-gradient(180deg,
+                var(--road-dark) 0%,
+                #0f1428 50%,
+                var(--road-dark) 100%
+            );
+            border-radius: 30px;
+            padding: 60px 40px;
+            min-height: 800px;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            box-shadow:
+                inset 0 0 50px rgba(0, 0, 0, 0.5),
+                0 0 50px rgba(0, 212, 255, 0.1);
+        }
+
+        /* 道路中心线 */
+        .road-centerline {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            transform: translateX(-50%);
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 20px,
+                var(--neon-blue) 20px,
+                var(--neon-blue) 40px
+            );
+            animation: roadFlow 2s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes roadFlow {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 40px; }
+        }
+
+        /* 服务区卡片 */
+        .service-station {
+            position: relative;
+            margin: 0 auto 60px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            width: 65%;
+        }
+
+        .service-station:hover {
+            transform: translateY(-5px);
+        }
+
+        .service-station::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -60px;
+            width: 2px;
+            height: 60px;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 8px,
+                rgba(0, 212, 255, 0.4) 8px,
+                rgba(0, 212, 255, 0.4) 16px
+            );
+            transform: translateX(-50%);
+        }
+
+        .service-station:last-child::before {
+            display: none;
+        }
+
+        .station-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 25px 30px;
+            border: 2px solid;
+            position: relative;
+            overflow: visible;
+            transition: all 0.4s ease;
+        }
+
+        .expanded .station-card {
+            border-radius: 20px 20px 15px 15px;
+        }
+
+        .station-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .station-card:hover::before {
+            opacity: 1;
+        }
+
+        /* 贷前 - 蓝色 */
+        .station-pre {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .station-pre:hover {
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.6);
+        }
+
+        /* 贷中 - 绿色 */
+        .station-during {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .station-during:hover {
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.6);
+        }
+
+        /* 贷后 - 橙色 */
+        .station-post {
+            border-color: var(--neon-orange);
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .station-post:hover {
+            box-shadow: 0 0 40px rgba(255, 107, 53, 0.6);
+        }
+
+        .station-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .station-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .station-icon {
+            font-size: 32px;
+        }
+
+        .station-name {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .expand-icon {
+            font-size: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .expanded .expand-icon {
+            transform: rotate(90deg);
+        }
+
+        .station-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 模块列表 */
+        .modules-list {
+            margin-top: 20px;
+            padding-left: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .expanded .modules-list {
+            max-height: 5000px;
+        }
+
+        /* 递归树节点 */
+        .tree-node {
+            margin: 8px 0;
+            opacity: 0;
+            transform: scale(0.8) translateY(-10px);
+            animation: fanExpand 0.4s ease-out forwards;
+        }
+
+        @keyframes fanExpand {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .tree-node:nth-child(1) {
+            animation-delay: 0.05s;
+            transform-origin: center top;
+        }
+
+        .tree-node:nth-child(2) {
+            animation-delay: 0.1s;
+            transform-origin: center top;
+        }
+
+        .tree-node:nth-child(3) {
+            animation-delay: 0.15s;
+            transform-origin: center top;
+        }
+
+        .tree-node:nth-child(4) {
+            animation-delay: 0.2s;
+            transform-origin: center top;
+        }
+
+        .tree-node:nth-child(5) {
+            animation-delay: 0.25s;
+            transform-origin: center top;
+        }
+
+        .tree-node:nth-child(n+6) {
+            animation-delay: 0.3s;
+            transform-origin: center top;
+        }
+
+        .node-content {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .node-content:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-left-color: var(--neon-blue);
+            transform: translateX(5px);
+        }
+
+        /* 层级1：业务模块 */
+        .tree-node.level-1 .node-content {
+            background: rgba(179, 229, 252, 0.08);
+            border-left-width: 4px;
+            padding: 15px 25px;
+            margin: 12px 0;
+        }
+
+        .tree-node.level-1 .node-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #b3e5fc;
+        }
+
+        /* 层级2：功能分类 */
+        .tree-node.level-2 {
+            margin-left: 30px;
+        }
+
+        .tree-node.level-2 .node-content {
+            background: rgba(178, 223, 219, 0.08);
+            border-left-width: 3px;
+        }
+
+        .tree-node.level-2 .node-text {
+            font-size: 17px;
+            font-weight: 500;
+            color: #b2dfdb;
+        }
+
+        /* 层级3：子功能 */
+        .tree-node.level-3 {
+            margin-left: 60px;
+        }
+
+        .tree-node.level-3 .node-content {
+            background: rgba(255, 204, 188, 0.08);
+        }
+
+        .tree-node.level-3 .node-text {
+            font-size: 16px;
+            color: #ffccbc;
+        }
+
+        /* 层级4+：更深层级 */
+        .tree-node.level-4 {
+            margin-left: 90px;
+        }
+
+        .tree-node.level-4 .node-text {
+            font-size: 15px;
+            color: #f5f5f5;
+        }
+
+        .tree-node.level-5 {
+            margin-left: 120px;
+        }
+
+        .tree-node.level-5 .node-text {
+            font-size: 14px;
+            color: #eeeeee;
+        }
+
+        .tree-node.level-6 {
+            margin-left: 150px;
+        }
+
+        .tree-node.level-6 .node-text {
+            font-size: 13px;
+            color: #e0e0e0;
+        }
+
+        /* 节点图标 */
+        .node-icon {
+            margin-right: 12px;
+            font-size: 18px;
+            min-width: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .expand-toggle {
+            margin-right: 10px;
+            color: var(--neon-blue);
+            transition: transform 0.3s;
+            font-size: 16px;
+            min-width: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .expand-toggle.expanded {
+            transform: rotate(90deg);
+        }
+
+        .node-text {
+            flex: 1;
+        }
+
+        .node-badge {
+            padding: 3px 10px;
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--neon-blue);
+            margin-left: 10px;
+        }
+
+        /* 子节点容器 */
+        .node-children {
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* 展开/收起动画 */
+        .slide-enter-active, .slide-leave-active {
+            transition: all 0.3s ease;
+        }
+
+        .slide-enter-from {
+            max-height: 0;
+            opacity: 0;
+        }
+
+        .slide-enter-to {
+            max-height: 2000px;
+            opacity: 1;
+        }
+
+        .slide-leave-from {
+            max-height: 2000px;
+            opacity: 1;
+        }
+
+        .slide-leave-to {
+            max-height: 0;
+            opacity: 0;
+        }
+
+        /* 积分挖矿区 (25%) */
+        .points-sidebar {
+            flex: 0 0 25%;
+        }
+
+        .points-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid var(--neon-gold);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .points-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .points-value {
+            font-size: 48px;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(90deg, var(--neon-gold), #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+
+        .points-rank {
+            text-align: center;
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-gold), #ffed4e);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--neon-gold);
+        }
+
+        .top3-list {
+            margin-top: 20px;
+        }
+
+        .top3-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .top3-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .medal {
+            font-size: 24px;
+        }
+
+        .top3-content {
+            flex: 1;
+        }
+
+        .top3-title {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .top3-points {
+            font-size: 12px;
+            color: var(--neon-gold);
+        }
+
+        /* 按钮 */
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.8);
+            transform: translateY(-2px);
+        }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--glass-bg), rgba(26, 31, 58, 0.98));
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .modal-title {
+            font-size: 28px;
+            color: var(--neon-blue);
+            font-weight: 600;
+        }
+
+        .close-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            color: var(--neon-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 107, 53, 0.2);
+            box-shadow: 0 0 15px rgba(255, 107, 53, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        .detail-row {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 10px;
+            border-left: 3px solid var(--neon-blue);
+        }
+
+        .detail-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            color: var(--text-light);
+        }
+
+        /* 创意录入表单 */
+        .creative-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            padding: 12px 15px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        .form-select option {
+            background: var(--road-dark);
+            color: var(--text-light);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .form-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-btn-primary {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .form-btn-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .form-btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--text-light);
+        }
+
+        .form-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .highway-container {
+                flex-direction: column;
+            }
+
+            .highway-main,
+            .points-sidebar {
+                flex: 1 1 100%;
+            }
+
+            .modules-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .navbar-title {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-bg"></div>
+
+    <div id="app">
+        <!-- 顶部导航栏 -->
+        <div class="top-navbar">
+            <div class="navbar-left">
+                <div class="navbar-logo" @click="goHome">🚀 全程高速</div>
+                <div class="navbar-title">银行大公司数字化导航平台</div>
+            </div>
+            <div class="navbar-right">
+                <button class="navbar-btn creative" @click="goToCreativeInput">🛒 工具集市</button>
+                <button class="navbar-btn" @click="showHelp">❓ 帮助中心</button>
+                <div class="user-info" @click="goToUserCenter">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-details">
+                        <div class="user-name">{{ currentUser.name }}</div>
+                        <div class="user-role">{{ currentUser.role }}</div>
+                    </div>
+                    <div class="user-points">💎 {{ currentUser.points }}分</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <!-- 顶部标题 -->
+            <div class="header">
+                <h1>🚀 全程高速</h1>
+                <p>银行大公司数字化导航平台 - 让业务流程高速运转</p>
+            </div>
+
+            <!-- 全局搜索框 -->
+            <div class="global-search">
+                <div class="search-container">
+                    <input
+                        type="text"
+                        class="search-input"
+                        placeholder="🔍 搜索业务模块、功能分类或具体功能..."
+                        v-model="searchKeyword"
+                        @input="handleSearch"
+                        @focus="showSearchResults = true"
+                    >
+                    <span class="search-icon" @click="handleSearch">🔍</span>
+                    <div v-if="showSearchResults && searchResults.length > 0" class="search-results">
+                        <div
+                            v-for="result in searchResults"
+                            :key="result.id"
+                            class="search-result-item"
+                            @click="navigateToResult(result)"
+                        >
+                            <div class="search-result-title" v-html="result.highlightedName"></div>
+                            <div class="search-result-path">{{ result.path }}</div>
+                        </div>
+                    </div>
+                    <div v-if="showSearchResults && searchKeyword && searchResults.length === 0" class="search-results">
+                        <div class="search-empty">未找到匹配的结果</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highway-container">
+                <!-- 高速公路主区域 (75%) -->
+                <div class="highway-main">
+                    <div class="highway-road">
+                        <div class="road-centerline"></div>
+
+                        <!-- 贷前服务区 -->
+                        <div class="service-station" :class="{ expanded: stages[0].expanded }" @click="toggleStage(0)">
+                            <div class="station-card station-pre">
+                                <div class="station-header">
+                                    <div class="station-title">
+                                        <span class="station-icon">⛽</span>
+                                        <span class="station-name">贷前阶段</span>
+                                    </div>
+                                    <span class="expand-icon">▶</span>
+                                </div>
+                                <div class="station-stats">
+                                    <span>📊 进行中：{{ stages[0].inProgress }}项</span>
+                                    <span>⏰ 待办：{{ stages[0].pending }}项</span>
+                                </div>
+
+                                <div class="modules-list">
+                                    <tree-node
+                                        v-for="module in stages[0].modules"
+                                        :key="module.id"
+                                        :node="module"
+                                        :level="1"
+                                        :stage-color="'blue'"
+                                        @detail="showDetail"
+                                    ></tree-node>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 贷中服务区 -->
+                        <div class="service-station" :class="{ expanded: stages[1].expanded }" @click="toggleStage(1)">
+                            <div class="station-card station-during">
+                                <div class="station-header">
+                                    <div class="station-title">
+                                        <span class="station-icon">⛽</span>
+                                        <span class="station-name">贷中阶段</span>
+                                    </div>
+                                    <span class="expand-icon">▶</span>
+                                </div>
+                                <div class="station-stats">
+                                    <span>📊 进行中：{{ stages[1].inProgress }}项</span>
+                                    <span>⏰ 待办：{{ stages[1].pending }}项</span>
+                                </div>
+
+                                <div class="modules-list">
+                                    <tree-node
+                                        v-for="module in stages[1].modules"
+                                        :key="module.id"
+                                        :node="module"
+                                        :level="1"
+                                        :stage-color="'green'"
+                                        @detail="showDetail"
+                                    ></tree-node>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 贷后服务区 -->
+                        <div class="service-station" :class="{ expanded: stages[2].expanded }" @click="toggleStage(2)">
+                            <div class="station-card station-post">
+                                <div class="station-header">
+                                    <div class="station-title">
+                                        <span class="station-icon">⛽</span>
+                                        <span class="station-name">贷后阶段</span>
+                                    </div>
+                                    <span class="expand-icon">▶</span>
+                                </div>
+                                <div class="station-stats">
+                                    <span>📊 进行中：{{ stages[2].inProgress }}项</span>
+                                    <span>⏰ 待办：{{ stages[2].pending }}项</span>
+                                </div>
+
+                                <div class="modules-list">
+                                    <tree-node
+                                        v-for="module in stages[2].modules"
+                                        :key="module.id"
+                                        :node="module"
+                                        :level="1"
+                                        :stage-color="'orange'"
+                                        @detail="showDetail"
+                                    ></tree-node>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 积分挖矿区 (25%) -->
+                <div class="points-sidebar">
+                    <div class="points-card">
+                        <div class="points-title">💎 我的积分</div>
+                        <div class="points-value">{{ points }}</div>
+                        <div class="points-rank">🏆 本月排名：第{{ rank }}名</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" :style="{ width: progress + '%' }"></div>
+                        </div>
+                        <div style="text-align: center; color: var(--text-secondary); font-size: 14px;">
+                            距离下一等级：{{ nextLevelPoints }}分
+                        </div>
+                        <button class="btn btn-primary" @click="goToUserCenter">进入用户中心</button>
+                    </div>
+
+                    <div class="points-card">
+                        <div class="points-title">🏆 Top3 热门</div>
+                        <div class="top3-list">
+                            <div class="top3-item" v-for="item in top3" :key="item.id">
+                                <span class="medal">{{ item.medal }}</span>
+                                <div class="top3-content">
+                                    <div class="top3-title">{{ item.title }}</div>
+                                    <div class="top3-points">+{{ item.points }}分</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 详情模态框 -->
+        <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">{{ selectedNode.name }}</h3>
+                    <button class="close-btn" @click="closeModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="detail-row">
+                        <div class="detail-label">名称</div>
+                        <div class="detail-value">{{ selectedNode.name }}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">层级</div>
+                        <div class="detail-value">第 {{ selectedNode.level }} 层</div>
+                    </div>
+                    <div class="detail-row" v-if="selectedNode.stageName">
+                        <div class="detail-label">所属阶段</div>
+                        <div class="detail-value">{{ selectedNode.stageName }}</div>
+                    </div>
+                    <div class="detail-row" v-if="selectedNode.children && selectedNode.children.length > 0">
+                        <div class="detail-label">子节点数量</div>
+                        <div class="detail-value">{{ selectedNode.children.length }} 个</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">操作提示</div>
+                        <div class="detail-value">
+                            • 单击展开/收起子节点<br>
+                            • 双击查看详细信息<br>
+                            • 支持多层级嵌套展开
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">操作技巧</div>
+                        <div class="detail-value">
+                            使用递归展开功能，可以快速浏览整个业务流程树。每个节点都支持独立展开，方便定位具体功能。
+                        </div>
+                    </div>
+                    <div class="detail-row" v-if="selectedNode.tools">
+                        <div class="detail-label">相关工具</div>
+                        <div class="detail-value">{{ selectedNode.tools }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 创意录入模态框 -->
+        <div v-if="showCreativeModal" class="modal-overlay" @click.self="closeCreativeModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">💡 录入创意</h3>
+                    <button class="close-btn" @click="closeCreativeModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <form class="creative-form" @submit.prevent="submitCreative">
+                        <div class="form-group">
+                            <label class="form-label">创意标题 *</label>
+                            <input
+                                type="text"
+                                class="form-input"
+                                v-model="creativeForm.title"
+                                placeholder="请输入创意标题"
+                                required
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">所属阶段 *</label>
+                            <select class="form-select" v-model="creativeForm.stage" required>
+                                <option value="">请选择阶段</option>
+                                <option value="贷前">贷前阶段</option>
+                                <option value="贷中">贷中阶段</option>
+                                <option value="贷后">贷后阶段</option>
+                                <option value="通用">通用/其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">创意类型 *</label>
+                            <select class="form-select" v-model="creativeForm.type" required>
+                                <option value="">请选择类型</option>
+                                <option value="流程优化">流程优化</option>
+                                <option value="功能改进">功能改进</option>
+                                <option value="新功能建议">新功能建议</option>
+                                <option value="用户体验">用户体验</option>
+                                <option value="技术创新">技术创新</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">创意描述 *</label>
+                            <textarea
+                                class="form-textarea"
+                                v-model="creativeForm.description"
+                                placeholder="请详细描述您的创意想法，包括问题背景、解决方案、预期效果等..."
+                                required
+                            ></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">预期收益</label>
+                            <textarea
+                                class="form-textarea"
+                                v-model="creativeForm.benefit"
+                                placeholder="描述实施该创意后可能带来的收益（可选）"
+                                style="min-height: 80px;"
+                            ></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="form-btn form-btn-secondary" @click="closeCreativeModal">
+                                取消
+                            </button>
+                            <button type="submit" class="form-btn form-btn-primary">
+                                提交创意
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+
+        // 递归树节点组件
+        const TreeNode = {
+            name: 'TreeNode',
+            props: {
+                node: Object,
+                level: Number,
+                stageColor: String
+            },
+            data() {
+                return {
+                    expanded: false
+                };
+            },
+            computed: {
+                hasChildren() {
+                    return this.node.children && this.node.children.length > 0;
+                },
+                nodeIcon() {
+                    const icons = {
+                        1: '📦',
+                        2: '📁',
+                        3: '📄',
+                        4: '📌',
+                        5: '•',
+                        6: '◦'
+                    };
+                    return icons[this.level] || '·';
+                }
+            },
+            methods: {
+                toggle(e) {
+                    e.stopPropagation();
+                    if (this.hasChildren) {
+                        this.expanded = !this.expanded;
+                    }
+                },
+                handleDetail(e) {
+                    e.stopPropagation();
+                    this.$emit('detail', this.node);
+                }
+            },
+            template: `
+                <div class="tree-node" :class="'level-' + level">
+                    <div class="node-content" @click.stop="toggle" @dblclick.stop="handleDetail">
+                        <span v-if="hasChildren" class="expand-toggle" :class="{ expanded }">
+                            ▶
+                        </span>
+                        <span v-else class="expand-toggle" style="opacity: 0.3;">•</span>
+                        <span class="node-icon">{{ nodeIcon }}</span>
+                        <span class="node-text">{{ node.name }}</span>
+                        <span v-if="hasChildren" class="node-badge">{{ node.children.length }}</span>
+                    </div>
+                    <transition name="slide">
+                        <div v-if="expanded && hasChildren" class="node-children" @click.stop>
+                            <tree-node
+                                v-for="child in node.children"
+                                :key="child.id"
+                                :node="child"
+                                :level="level + 1"
+                                :stage-color="stageColor"
+                                @detail="$emit('detail', $event)"
+                            ></tree-node>
+                        </div>
+                    </transition>
+                </div>
+            `
+        };
+
+        createApp({
+            components: {
+                TreeNode
+            },
+            setup() {
+                const currentUser = ref({
+                    name: '张三',
+                    department: '大公司业务部',
+                    position: '客户经理',
+                    role: '客户经理',
+                    points: 1250
+                });
+
+                const stages = ref([
+                    {
+                        name: '贷前',
+                        expanded: false,
+                        inProgress: 5,
+                        pending: 3,
+                        modules: [
+                            {
+                                id: 'pre-1',
+                                name: '客户获取',
+                                children: [
+                                    {
+                                        id: 'pre-1-1',
+                                        name: '客户线索管理',
+                                        children: [
+                                            { id: 'pre-1-1-1', name: '线索录入' },
+                                            { id: 'pre-1-1-2', name: '线索跟进' },
+                                            { id: 'pre-1-1-3', name: '线索转化' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'pre-1-2',
+                                        name: '营销活动管理',
+                                        children: [
+                                            { id: 'pre-1-2-1', name: '活动策划' },
+                                            { id: 'pre-1-2-2', name: '活动执行' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'pre-2',
+                                name: '客户基本资料',
+                                children: [
+                                    {
+                                        id: 'pre-2-1',
+                                        name: '基础信息维护',
+                                        children: [
+                                            { id: 'pre-2-1-1', name: '企业工商信息' },
+                                            { id: 'pre-2-1-2', name: '法人信息' },
+                                            { id: 'pre-2-1-3', name: '股东信息' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'pre-2-2',
+                                        name: '证件管理',
+                                        children: [
+                                            { id: 'pre-2-2-1', name: '营业执照' },
+                                            { id: 'pre-2-2-2', name: '税务登记证' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'pre-3',
+                                name: '客户核心信息',
+                                children: [
+                                    {
+                                        id: 'pre-3-1',
+                                        name: '经营状况分析',
+                                        children: [
+                                            {
+                                                id: 'pre-3-1-1',
+                                                name: '主营业务',
+                                                children: [
+                                                    { id: 'pre-3-1-1-1', name: '业务范围' },
+                                                    { id: 'pre-3-1-1-2', name: '市场占有率' }
+                                                ]
+                                            },
+                                            { id: 'pre-3-1-2', name: '盈利能力' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'pre-3-2',
+                                        name: '资产负债情况',
+                                        children: [
+                                            { id: 'pre-3-2-1', name: '资产结构' },
+                                            { id: 'pre-3-2-2', name: '负债结构' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'pre-4',
+                                name: 'CCMS客户信息',
+                                children: [
+                                    {
+                                        id: 'pre-4-1',
+                                        name: '信用历史查询',
+                                        children: [
+                                            { id: 'pre-4-1-1', name: '征信报告' },
+                                            { id: 'pre-4-1-2', name: '历史贷款记录' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'pre-4-2',
+                                        name: '风险预警',
+                                        children: [
+                                            { id: 'pre-4-2-1', name: '法律诉讼' },
+                                            { id: 'pre-4-2-2', name: '行政处罚' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'pre-5',
+                                name: '集团管理',
+                                children: [
+                                    {
+                                        id: 'pre-5-1',
+                                        name: '集团结构分析',
+                                        children: [
+                                            { id: 'pre-5-1-1', name: '组织架构' },
+                                            { id: 'pre-5-1-2', name: '股权关系' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'pre-5-2',
+                                        name: '集团授信管理',
+                                        children: [
+                                            { id: 'pre-5-2-1', name: '集团统一授信' },
+                                            { id: 'pre-5-2-2', name: '额度分配' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'pre-6',
+                                name: '财务报表',
+                                children: [
+                                    {
+                                        id: 'pre-6-1',
+                                        name: '资产负债表',
+                                        children: [
+                                            { id: 'pre-6-1-1', name: '资产类' },
+                                            { id: 'pre-6-1-2', name: '负债类' },
+                                            { id: 'pre-6-1-3', name: '所有者权益' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'pre-6-2',
+                                        name: '利润表',
+                                        children: [
+                                            { id: 'pre-6-2-1', name: '营业收入' },
+                                            { id: 'pre-6-2-2', name: '营业成本' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'pre-6-3',
+                                        name: '现金流量表',
+                                        children: [
+                                            { id: 'pre-6-3-1', name: '经营活动现金流' },
+                                            { id: 'pre-6-3-2', name: '投资活动现金流' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'pre-7',
+                                name: '信用评级',
+                                children: [
+                                    {
+                                        id: 'pre-7-1',
+                                        name: '评级模型',
+                                        children: [
+                                            {
+                                                id: 'pre-7-1-1',
+                                                name: '财务指标评分',
+                                                children: [
+                                                    { id: 'pre-7-1-1-1', name: '偿债能力' },
+                                                    { id: 'pre-7-1-1-2', name: '盈利能力' }
+                                                ]
+                                            },
+                                            { id: 'pre-7-1-2', name: '非财务指标评分' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'pre-7-2',
+                                        name: '评级结果',
+                                        children: [
+                                            { id: 'pre-7-2-1', name: '初步评级' },
+                                            { id: 'pre-7-2-2', name: '最终评级' }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: '贷中',
+                        expanded: false,
+                        inProgress: 8,
+                        pending: 2,
+                        modules: [
+                            {
+                                id: 'mid-1',
+                                name: '授信审批',
+                                children: [
+                                    {
+                                        id: 'mid-1-1',
+                                        name: '授信申请',
+                                        children: [
+                                            { id: 'mid-1-1-1', name: '申请材料准备' },
+                                            { id: 'mid-1-1-2', name: '申请提交' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'mid-1-2',
+                                        name: '审批流程',
+                                        children: [
+                                            { id: 'mid-1-2-1', name: '初审' },
+                                            { id: 'mid-1-2-2', name: '复审' },
+                                            { id: 'mid-1-2-3', name: '终审' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'mid-2',
+                                name: '尽责审查',
+                                children: [
+                                    {
+                                        id: 'mid-2-1',
+                                        name: '现场调查',
+                                        children: [
+                                            { id: 'mid-2-1-1', name: '企业实地考察' },
+                                            { id: 'mid-2-1-2', name: '访谈记录' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'mid-2-2',
+                                        name: '资料核实',
+                                        children: [
+                                            { id: 'mid-2-2-1', name: '财务真实性核查' },
+                                            { id: 'mid-2-2-2', name: '资产核实' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'mid-3',
+                                name: '风险评审',
+                                children: [
+                                    {
+                                        id: 'mid-3-1',
+                                        name: '风险识别',
+                                        children: [
+                                            { id: 'mid-3-1-1', name: '信用风险' },
+                                            { id: 'mid-3-1-2', name: '市场风险' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'mid-3-2',
+                                        name: '风险评估',
+                                        children: [
+                                            { id: 'mid-3-2-1', name: '风险量化' },
+                                            { id: 'mid-3-2-2', name: '风险等级' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'mid-4',
+                                name: '批复管理',
+                                children: [
+                                    {
+                                        id: 'mid-4-1',
+                                        name: '批复文件',
+                                        children: [
+                                            { id: 'mid-4-1-1', name: '批复生成' },
+                                            { id: 'mid-4-1-2', name: '批复下发' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'mid-4-2',
+                                        name: '条件落实',
+                                        children: [
+                                            { id: 'mid-4-2-1', name: '前置条件' },
+                                            { id: 'mid-4-2-2', name: '后续条件' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'mid-5',
+                                name: '授信发放',
+                                children: [
+                                    {
+                                        id: 'mid-5-1',
+                                        name: '合同签订',
+                                        children: [
+                                            { id: 'mid-5-1-1', name: '合同审核' },
+                                            { id: 'mid-5-1-2', name: '合同签署' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'mid-5-2',
+                                        name: '放款管理',
+                                        children: [
+                                            { id: 'mid-5-2-1', name: '放款审核' },
+                                            { id: 'mid-5-2-2', name: '资金划拨' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'mid-6',
+                                name: '非贷款类产品',
+                                children: [
+                                    {
+                                        id: 'mid-6-1',
+                                        name: '保函业务',
+                                        children: [
+                                            { id: 'mid-6-1-1', name: '履约保函' },
+                                            { id: 'mid-6-1-2', name: '投标保函' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'mid-6-2',
+                                        name: '承兑汇票',
+                                        children: [
+                                            { id: 'mid-6-2-1', name: '银行承兑' },
+                                            { id: 'mid-6-2-2', name: '商业承兑' }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: '贷后',
+                        expanded: false,
+                        inProgress: 12,
+                        pending: 1,
+                        modules: [
+                            {
+                                id: 'post-1',
+                                name: '贷后管理',
+                                children: [
+                                    {
+                                        id: 'post-1-1',
+                                        name: '贷后检查',
+                                        children: [
+                                            { id: 'post-1-1-1', name: '定期检查' },
+                                            { id: 'post-1-1-2', name: '专项检查' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'post-1-2',
+                                        name: '贷后监控',
+                                        children: [
+                                            { id: 'post-1-2-1', name: '财务监控' },
+                                            { id: 'post-1-2-2', name: '经营监控' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'post-2',
+                                name: '还本付息',
+                                children: [
+                                    {
+                                        id: 'post-2-1',
+                                        name: '还款计划',
+                                        children: [
+                                            { id: 'post-2-1-1', name: '还款提醒' },
+                                            { id: 'post-2-1-2', name: '还款确认' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'post-2-2',
+                                        name: '逾期管理',
+                                        children: [
+                                            { id: 'post-2-2-1', name: '逾期催收' },
+                                            { id: 'post-2-2-2', name: '罚息计算' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'post-3',
+                                name: '年审管理',
+                                children: [
+                                    {
+                                        id: 'post-3-1',
+                                        name: '年审准备',
+                                        children: [
+                                            { id: 'post-3-1-1', name: '资料收集' },
+                                            { id: 'post-3-1-2', name: '年审计划' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'post-3-2',
+                                        name: '年审执行',
+                                        children: [
+                                            { id: 'post-3-2-1', name: '现场年审' },
+                                            { id: 'post-3-2-2', name: '年审报告' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'post-4',
+                                name: '抵质押物管理',
+                                children: [
+                                    {
+                                        id: 'post-4-1',
+                                        name: '抵押物监控',
+                                        children: [
+                                            { id: 'post-4-1-1', name: '价值评估' },
+                                            { id: 'post-4-1-2', name: '状态检查' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'post-4-2',
+                                        name: '质押物管理',
+                                        children: [
+                                            { id: 'post-4-2-1', name: '质押登记' },
+                                            { id: 'post-4-2-2', name: '质押解除' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'post-5',
+                                name: '分类审查',
+                                children: [
+                                    {
+                                        id: 'post-5-1',
+                                        name: '五级分类',
+                                        children: [
+                                            { id: 'post-5-1-1', name: '正常类' },
+                                            { id: 'post-5-1-2', name: '关注类' },
+                                            { id: 'post-5-1-3', name: '次级类' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'post-5-2',
+                                        name: '分类调整',
+                                        children: [
+                                            { id: 'post-5-2-1', name: '上调申请' },
+                                            { id: 'post-5-2-2', name: '下调处理' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'post-6',
+                                name: '重大风险事项',
+                                children: [
+                                    {
+                                        id: 'post-6-1',
+                                        name: '风险预警',
+                                        children: [
+                                            { id: 'post-6-1-1', name: '预警信号' },
+                                            { id: 'post-6-1-2', name: '预警响应' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'post-6-2',
+                                        name: '风险处置',
+                                        children: [
+                                            { id: 'post-6-2-1', name: '应急预案' },
+                                            { id: 'post-6-2-2', name: '风险化解' }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'post-7',
+                                name: '授信结清',
+                                children: [
+                                    {
+                                        id: 'post-7-1',
+                                        name: '结清申请',
+                                        children: [
+                                            { id: 'post-7-1-1', name: '结清确认' },
+                                            { id: 'post-7-1-2', name: '资料归档' }
+                                        ]
+                                    },
+                                    {
+                                        id: 'post-7-2',
+                                        name: '抵押解除',
+                                        children: [
+                                            { id: 'post-7-2-1', name: '解押申请' },
+                                            { id: 'post-7-2-2', name: '解押办理' }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]);
+
+                const points = ref(1250);
+                const rank = ref(5);
+                const progress = ref(75);
+                const nextLevelPoints = ref(250);
+
+                const showModal = ref(false);
+                const selectedNode = ref({});
+
+                // 搜索相关
+                const searchKeyword = ref('');
+                const showSearchResults = ref(false);
+                const searchResults = ref([]);
+
+                // 创意录入相关
+                const showCreativeModal = ref(false);
+                const creativeForm = ref({
+                    title: '',
+                    stage: '',
+                    type: '',
+                    description: '',
+                    benefit: ''
+                });
+
+                const top3 = ref([
+                    { id: 1, medal: '🥇', title: '如何快速完成客户征信查询', points: 50 },
+                    { id: 2, medal: '🥈', title: '授信审批流程优化技巧', points: 35 },
+                    { id: 3, medal: '🥉', title: '贷后管理常见问题解答', points: 28 }
+                ]);
+
+                const toggleStage = (index) => {
+                    stages.value[index].expanded = !stages.value[index].expanded;
+                };
+
+                const showDetail = (node) => {
+                    const stageNames = ['贷前阶段', '贷中阶段', '贷后阶段'];
+                    let stageName = '';
+
+                    // 根据节点ID前缀判断所属阶段
+                    if (node.id.startsWith('pre-')) {
+                        stageName = stageNames[0];
+                    } else if (node.id.startsWith('mid-')) {
+                        stageName = stageNames[1];
+                    } else if (node.id.startsWith('post-')) {
+                        stageName = stageNames[2];
+                    }
+
+                    selectedNode.value = {
+                        ...node,
+                        level: node.id.split('-').length,
+                        stageName: stageName,
+                        tools: '授信管理系统、风险评估工具、数据分析平台'
+                    };
+                    showModal.value = true;
+                };
+
+                const closeModal = () => {
+                    showModal.value = false;
+                };
+
+                const openModule = (moduleName, stageName) => {
+                    // 跳转到二级页面
+                    window.location.href = `module-detail.html?stage=${encodeURIComponent(stageName)}&module=${encodeURIComponent(moduleName)}`;
+                };
+
+                // 搜索功能
+                const handleSearch = () => {
+                    if (!searchKeyword.value.trim()) {
+                        searchResults.value = [];
+                        return;
+                    }
+
+                    const keyword = searchKeyword.value.toLowerCase();
+                    const results = [];
+
+                    // 递归搜索所有节点
+                    const searchNodes = (nodes, stageName, path = []) => {
+                        nodes.forEach(node => {
+                            const currentPath = [...path, node.name];
+                            if (node.name.toLowerCase().includes(keyword)) {
+                                const highlightedName = node.name.replace(
+                                    new RegExp(searchKeyword.value, 'gi'),
+                                    match => `<span class="search-result-highlight">${match}</span>`
+                                );
+                                results.push({
+                                    id: node.id,
+                                    name: node.name,
+                                    highlightedName: highlightedName,
+                                    path: `${stageName} > ${currentPath.join(' > ')}`,
+                                    node: node,
+                                    stageName: stageName
+                                });
+                            }
+                            if (node.children) {
+                                searchNodes(node.children, stageName, currentPath);
+                            }
+                        });
+                    };
+
+                    stages.value.forEach(stage => {
+                        searchNodes(stage.modules, stage.name + '阶段');
+                    });
+
+                    searchResults.value = results.slice(0, 10); // 最多显示10条结果
+                };
+
+                const navigateToResult = (result) => {
+                    showSearchResults.value = false;
+                    searchKeyword.value = '';
+
+                    // 展开对应的阶段
+                    const stageIndex = stages.value.findIndex(s => s.name + '阶段' === result.stageName);
+                    if (stageIndex !== -1) {
+                        stages.value[stageIndex].expanded = true;
+                    }
+
+                    // 显示节点详情
+                    showDetail(result.node);
+                };
+
+                // 创意录入功能 - 跳转到二级页面
+                const goToCreativeInput = () => {
+                    // 跳转到二级页面，不指定具体模块，让用户在二级页面选择
+                    window.location.href = 'module-detail.html?mode=creative';
+                };
+
+                const openCreativeInput = () => {
+                    showCreativeModal.value = true;
+                };
+
+                const closeCreativeModal = () => {
+                    showCreativeModal.value = false;
+                    // 重置表单
+                    creativeForm.value = {
+                        title: '',
+                        stage: '',
+                        type: '',
+                        description: '',
+                        benefit: ''
+                    };
+                };
+
+                const submitCreative = () => {
+                    // 验证表单
+                    if (!creativeForm.value.title || !creativeForm.value.stage ||
+                        !creativeForm.value.type || !creativeForm.value.description) {
+                        alert('请填写所有必填项！');
+                        return;
+                    }
+
+                    // 这里可以添加提交到后端的逻辑
+                    console.log('提交创意：', creativeForm.value);
+
+                    // 显示成功提示
+                    alert('创意提交成功！感谢您的贡献，我们会尽快审核。\n\n您将获得 +20 积分奖励！');
+
+                    // 增加积分
+                    points.value += 20;
+                    currentUser.value.points += 20;
+
+                    // 关闭模态框
+                    closeCreativeModal();
+                };
+
+                // 点击外部关闭搜索结果
+                const handleClickOutside = (e) => {
+                    const searchContainer = document.querySelector('.search-container');
+                    if (searchContainer && !searchContainer.contains(e.target)) {
+                        showSearchResults.value = false;
+                    }
+                };
+
+                // 监听点击事件
+                if (typeof window !== 'undefined') {
+                    document.addEventListener('click', handleClickOutside);
+                }
+
+                const goToUserCenter = () => {
+                    window.location.href = 'user-center.html';
+                };
+
+                const goHome = () => {
+                    window.location.href = 'index.html';
+                };
+
+                const showHelp = () => {
+                    alert('帮助中心功能开发中...\n\n将包含：\n• 平台使用指南\n• 常见问题解答\n• 操作视频教程\n• 联系技术支持');
+                };
+
+                return {
+                    currentUser,
+                    stages,
+                    points,
+                    rank,
+                    progress,
+                    nextLevelPoints,
+                    top3,
+                    showModal,
+                    selectedNode,
+                    searchKeyword,
+                    showSearchResults,
+                    searchResults,
+                    showCreativeModal,
+                    creativeForm,
+                    toggleStage,
+                    showDetail,
+                    closeModal,
+                    openModule,
+                    handleSearch,
+                    navigateToResult,
+                    goToCreativeInput,
+                    openCreativeInput,
+                    closeCreativeModal,
+                    submitCreative,
+                    goToUserCenter,
+                    goHome,
+                    showHelp
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全程高速 - 银行大公司数字化导航平台</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e27;
+            --road-dark: #1a1f3a;
+            --neon-blue: #00d4ff;
+            --neon-green: #00ff88;
+            --neon-orange: #ff6b35;
+            --neon-gold: #ffd700;
+            --text-light: #e0e6ed;
+            --text-secondary: #8b95a5;
+            --glass-bg: rgba(26, 31, 58, 0.6);
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 星空背景 */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent),
+                radial-gradient(2px 2px at 70% 40%, white, transparent);
+            background-size: 200% 200%;
+            animation: twinkle 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 主容器 */
+        .dashboard {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 顶部标题 */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+
+        /* 高速公路容器 */
+        .highway-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 30px;
+        }
+
+        /* 高速公路主区域 (75%) */
+        .highway-main {
+            flex: 0 0 75%;
+            position: relative;
+        }
+
+        /* 高速公路道路 */
+        .highway-road {
+            position: relative;
+            background: linear-gradient(180deg, 
+                var(--road-dark) 0%,
+                #0f1428 50%,
+                var(--road-dark) 100%
+            );
+            border-radius: 30px;
+            padding: 60px 40px;
+            min-height: 800px;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 
+                inset 0 0 50px rgba(0, 0, 0, 0.5),
+                0 0 50px rgba(0, 212, 255, 0.1);
+        }
+
+        /* 道路中心线 */
+        .road-centerline {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            transform: translateX(-50%);
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 20px,
+                var(--neon-blue) 20px,
+                var(--neon-blue) 40px
+            );
+            animation: roadFlow 2s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes roadFlow {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 40px; }
+        }
+
+        /* 服务区卡片 */
+        .service-station {
+            position: relative;
+            margin-bottom: 80px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .service-station:hover {
+            transform: translateY(-5px);
+        }
+
+        .station-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .station-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .station-card:hover::before {
+            opacity: 1;
+        }
+
+        /* 贷前 - 蓝色 */
+        .station-pre {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .station-pre:hover {
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.6);
+        }
+
+        /* 贷中 - 绿色 */
+        .station-during {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .station-during:hover {
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.6);
+        }
+
+        /* 贷后 - 橙色 */
+        .station-post {
+            border-color: var(--neon-orange);
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .station-post:hover {
+            box-shadow: 0 0 40px rgba(255, 107, 53, 0.6);
+        }
+
+        .station-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .station-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .station-icon {
+            font-size: 36px;
+        }
+
+        .station-name {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .expand-icon {
+            font-size: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .expanded .expand-icon {
+            transform: rotate(90deg);
+        }
+
+        .station-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 子模块网格 */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .expanded .modules-grid {
+            max-height: 1000px;
+        }
+
+        .module-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .module-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .module-name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .module-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 积分挖矿区 (25%) */
+        .points-sidebar {
+            flex: 0 0 25%;
+        }
+
+        .points-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid var(--neon-gold);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .points-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .points-value {
+            font-size: 48px;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(90deg, var(--neon-gold), #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+
+        .points-rank {
+            text-align: center;
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-gold), #ffed4e);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--neon-gold);
+        }
+
+        .top3-list {
+            margin-top: 20px;
+        }
+
+        .top3-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .top3-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .medal {
+            font-size: 24px;
+        }
+
+        .top3-content {
+            flex: 1;
+        }
+
+        .top3-title {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .top3-points {
+            font-size: 12px;
+            color: var(--neon-gold);
+        }
+
+        /* 按钮 */
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.8);
+            transform: translateY(-2px);
+        }
+
+        /* 模态框 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--road-dark);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.5);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--neon-blue);
+        }
+
+        .modal-close {
+            margin-top: 20px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .highway-container {
+                flex-direction: column;
+            }
+            
+            .highway-main,
+            .points-sidebar {
+                flex: 1 1 100%;
+            }
+            
+            .modules-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-bg"></div>
+    
+    <div id="app">
+        <div class="dashboard">
+            <!-- 顶部标题 -->
+            <div class="header">
+                <h1>🚀 全程高速</h1>
+                <p>银行大公司数字化导航平台 - 让业务流程高速运转</p>
+            </div>
+
+            <div class="highway-container">
+                <!-- 高速公路主区域 (75%) -->
+                <div class="highway-main">
+                    <div class="highway-road">
+                        <div class="road-centerline"></div>
+
+                        <!-- 贷前服务区 -->
+                        <div class="service-station" :class="{ expanded: stages[0].expanded }" @click="toggleStage(0)">
+                            <div class="station-card station-pre">
+                                <div class="station-header">
+                                    <div class="station-title">
+                                        <span class="station-icon">🔵</span>
+                                        <span class="station-name">贷前阶段</span>
+                                    </div>
+                                    <span class="expand-icon">▶</span>
+                                </div>
+                                <div class="station-stats">
+                                    <span>📊 进行中：{{ stages[0].inProgress }}项</span>
+                                    <span>⏰ 待办：{{ stages[0].pending }}项</span>
+                                </div>
+                                
+                                <div class="modules-grid">
+                                    <div class="module-card" v-for="module in stages[0].modules" :key="module.name" @dblclick.stop="openDetail(module.name)">
+                                        <div class="module-name">{{ module.name }}</div>
+                                        <div class="module-count">{{ module.count }}项</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 贷中服务区 -->
+                        <div class="service-station" :class="{ expanded: stages[1].expanded }" @click="toggleStage(1)">
+                            <div class="station-card station-during">
+                                <div class="station-header">
+                                    <div class="station-title">
+                                        <span class="station-icon">🟢</span>
+                                        <span class="station-name">贷中阶段</span>
+                                    </div>
+                                    <span class="expand-icon">▶</span>
+                                </div>
+                                <div class="station-stats">
+                                    <span>📊 进行中：{{ stages[1].inProgress }}项</span>
+                                    <span>⏰ 待办：{{ stages[1].pending }}项</span>
+                                </div>
+                                
+                                <div class="modules-grid">
+                                    <div class="module-card" v-for="module in stages[1].modules" :key="module.name" @dblclick.stop="openDetail(module.name)">
+                                        <div class="module-name">{{ module.name }}</div>
+                                        <div class="module-count">{{ module.count }}项</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 贷后服务区 -->
+                        <div class="service-station" :class="{ expanded: stages[2].expanded }" @click="toggleStage(2)">
+                            <div class="station-card station-post">
+                                <div class="station-header">
+                                    <div class="station-title">
+                                        <span class="station-icon">🟠</span>
+                                        <span class="station-name">贷后阶段</span>
+                                    </div>
+                                    <span class="expand-icon">▶</span>
+                                </div>
+                                <div class="station-stats">
+                                    <span>📊 进行中：{{ stages[2].inProgress }}项</span>
+                                    <span>⏰ 待办：{{ stages[2].pending }}项</span>
+                                </div>
+                                
+                                <div class="modules-grid">
+                                    <div class="module-card" v-for="module in stages[2].modules" :key="module.name" @dblclick.stop="openDetail(module.name)">
+                                        <div class="module-name">{{ module.name }}</div>
+                                        <div class="module-count">{{ module.count }}项</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 积分挖矿区 (25%) -->
+                <div class="points-sidebar">
+                    <div class="points-card">
+                        <div class="points-title">💎 我的积分</div>
+                        <div class="points-value">{{ points }}</div>
+                        <div class="points-rank">🏆 本月排名：第{{ rank }}名</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" :style="{ width: progress + '%' }"></div>
+                        </div>
+                        <div style="text-align: center; color: var(--text-secondary); font-size: 14px;">
+                            距离下一等级：{{ nextLevelPoints }}分
+                        </div>
+                        <button class="btn btn-primary" @click="showPointsCenter = true">进入积分中心</button>
+                    </div>
+
+                    <div class="points-card">
+                        <div class="points-title">🏆 Top3 热门</div>
+                        <div class="top3-list">
+                            <div class="top3-item" v-for="item in top3" :key="item.id">
+                                <span class="medal">{{ item.medal }}</span>
+                                <div class="top3-content">
+                                    <div class="top3-title">{{ item.title }}</div>
+                                    <div class="top3-points">+{{ item.points }}分</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 详细页面模态框 -->
+        <div class="modal" v-if="detailModal.show" @click="detailModal.show = false">
+            <div class="modal-content" @click.stop>
+                <div class="modal-title">📄 {{ detailModal.moduleName }}</div>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                    即将进入 {{ detailModal.moduleName }} 详细页面
+                </p>
+                <p style="color: var(--text-secondary); font-size: 14px;">
+                    详细页面将包含：<br>
+                    • 🛠️ 工具与政策区（服务区）<br>
+                    • ❓ 痛点与疑难区（燃料补给区 - 问题端）<br>
+                    • 💡 创意与技巧区（燃料补给区 - 经验端）
+                </p>
+                <button class="btn btn-primary modal-close" @click="detailModal.show = false">关闭</button>
+            </div>
+        </div>
+
+        <!-- 积分中心模态框 -->
+        <div class="modal" v-if="showPointsCenter" @click="showPointsCenter = false">
+            <div class="modal-content" @click.stop>
+                <div class="modal-title">💎 积分中心</div>
+                <p style="color: var(--text-secondary);">
+                    积分中心功能开发中...<br><br>
+                    将包含：<br>
+                    • 积分趋势图<br>
+                    • 完整排行榜<br>
+                    • 积分明细<br>
+                    • 兑换规则
+                </p>
+                <button class="btn btn-primary modal-close" @click="showPointsCenter = false">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+
+        createApp({
+            setup() {
+                const stages = ref([
+                    {
+                        name: '贷前',
+                        expanded: false,
+                        inProgress: 5,
+                        pending: 3,
+                        modules: [
+                            { name: '客户获取', count: 12 },
+                            { name: '客户资料', count: 8 },
+                            { name: '客户信息', count: 15 },
+                            { name: '集团管理', count: 6 },
+                            { name: '财务报表', count: 10 },
+                            { name: '信用评级', count: 9 }
+                        ]
+                    },
+                    {
+                        name: '贷中',
+                        expanded: false,
+                        inProgress: 8,
+                        pending: 2,
+                        modules: [
+                            { name: '授信审批', count: 18 },
+                            { name: '尽责审查', count: 7 },
+                            { name: '风险评审', count: 5 },
+                            { name: '批复', count: 11 },
+                            { name: '授信发放', count: 14 },
+                            { name: '非贷款类产品', count: 4 }
+                        ]
+                    },
+                    {
+                        name: '贷后',
+                        expanded: false,
+                        inProgress: 12,
+                        pending: 1,
+                        modules: [
+                            { name: '贷后管理', count: 20 },
+                            { name: '还本付息', count: 16 },
+                            { name: '年审', count: 8 },
+                            { name: '抵质押物', count: 6 },
+                            { name: '分类审查', count: 9 },
+                            { name: '重大风险事项', count: 3 },
+                            { name: '授信结清', count: 7 }
+                        ]
+                    }
+                ]);
+
+                const points = ref(1250);
+                const rank = ref(5);
+                const progress = ref(75);
+                const nextLevelPoints = ref(250);
+
+                const top3 = ref([
+                    { id: 1, medal: '🥇', title: '如何快速完成客户征信查询', points: 50 },
+                    { id: 2, medal: '🥈', title: '授信审批流程优化技巧', points: 35 },
+                    { id: 3, medal: '🥉', title: '贷后管理常见问题解答', points: 28 }
+                ]);
+
+                const detailModal = ref({
+                    show: false,
+                    moduleName: ''
+                });
+
+                const showPointsCenter = ref(false);
+
+                const toggleStage = (index) => {
+                    stages.value[index].expanded = !stages.value[index].expanded;
+                };
+
+                const openDetail = (moduleName) => {
+                    detailModal.value = {
+                        show: true,
+                        moduleName: moduleName
+                    };
+                };
+
+                return {
+                    stages,
+                    points,
+                    rank,
+                    progress,
+                    nextLevelPoints,
+                    top3,
+                    detailModal,
+                    showPointsCenter,
+                    toggleStage,
+                    openDetail
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
